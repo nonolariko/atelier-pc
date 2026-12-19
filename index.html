@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23bdff63'/%3E%3Ctext x='20' y='28' text-anchor='middle' font-size='27' font-family='sans-serif' font-weight='bold' fill='%23141810'%3E%E2%8C%98%3C/text%3E%3C/svg%3E">
+  <title>Atelier PC — Monte ta machine</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11131b;
+      --panel: #191c27;
+      --panel-soft: #202431;
+      --line: #303646;
+      --text: #f3f4f8;
+      --muted: #9da5b7;
+      --accent: #bdff63;
+      --purple: #a78bfa;
+      --red: #ff777e;
+      --yellow: #ffd166;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 70% -15%, #282039 0, transparent 38%), var(--bg);
+      color: var(--text);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+    button, select { font: inherit; }
+    button { color: inherit; }
+    .shell { max-width: 1240px; margin: auto; padding: 28px 24px 48px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+      color: #141810; background: var(--accent); font-size: 24px; font-weight: 900;
+      box-shadow: 0 0 28px #bdff6333;
+    }
+    h1 { font-size: 20px; margin: 0; letter-spacing: -.5px; }
+    .brand p { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .tag { border: 1px solid var(--line); background: #ffffff08; color: var(--muted); border-radius: 99px; padding: 7px 12px; font-size: 12px; }
+    .hero { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin: 0 0 22px; }
+    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: 1.8px; font-size: 11px; font-weight: 800; }
+    h2 { font-size: clamp(26px, 4vw, 37px); letter-spacing: -1.5px; margin: 5px 0 4px; line-height: 1.15; }
+    .hero p { color: var(--muted); margin: 0; }
+    .budget-box { min-width: 220px; background: var(--panel); border: 1px solid var(--line); padding: 13px 15px; border-radius: 14px; }
+    .budget-line { display: flex; justify-content: space-between; align-items: baseline; font-weight: 750; }
+    .budget-line span:first-child { color: var(--muted); font-size: 12px; font-weight: 500; }
+    .budget-line strong { font-size: 20px; letter-spacing: -.5px; }
+    .budget-bar { height: 6px; background: #313747; border-radius: 99px; margin-top: 9px; overflow: hidden; }
+    .budget-fill { height: 100%; background: var(--accent); border-radius: inherit; transition: width .25s, background .25s; }
+    .client-card { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(260px, 1.35fr) minmax(185px, auto); gap: 16px; align-items: center; padding: 18px; margin-bottom: 18px; border: 1px solid #554b76; border-radius: 16px; background: linear-gradient(110deg, #211d31, #191c27 65%); }
+    .client-label { color: var(--purple); text-transform: uppercase; letter-spacing: 1.3px; font-size: 10px; font-weight: 850; }
+    .client-person { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    .client-avatar { width: 43px; height: 43px; flex: 0 0 43px; display: grid; place-items: center; border-radius: 13px; background: #a78bfa20; font-size: 23px; }
+    .client-person h3 { margin: 0; font-size: 16px; }
+    .client-person p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    .client-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .client-detail { min-width: 0; padding: 9px 10px; border-radius: 9px; background: #ffffff08; }
+    .client-detail span { display: block; color: var(--muted); font-size: 10px; }
+    .client-detail strong { display: block; margin-top: 2px; font-size: 12px; }
+    .client-action { display: grid; gap: 8px; }
+    .client-status { color: var(--yellow); font-size: 11px; line-height: 1.4; }
+    .client-status.good { color: var(--accent); }
+    .client-status.bad { color: var(--red); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 18px; align-items: start; }
+    .parts { display: grid; gap: 12px; }
+    .part-card, .side-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+    .part-card { padding: 16px; display: grid; grid-template-columns: 42px minmax(145px, 1fr) minmax(210px, 1.3fr) auto; gap: 14px; align-items: center; }
+    .part-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--panel-soft); font-size: 21px; }
+    .part-name { font-weight: 750; font-size: 14px; }
+    .part-hint { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    select {
+      width: 100%; color: var(--text); background: var(--panel-soft); border: 1px solid #373e50;
+      border-radius: 10px; padding: 10px 34px 10px 11px; outline: none; cursor: pointer;
+    }
+    select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #bdff631a; }
+    option { background: #202431; }
+    .part-price { text-align: right; min-width: 86px; font-weight: 800; font-size: 14px; }
+    .part-spec { color: var(--muted); font-size: 11px; font-weight: 500; margin-top: 2px; }
+    .side { display: grid; gap: 12px; position: sticky; top: 16px; }
+    .side-card { padding: 18px; }
+    .side-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .side-head h3 { font-size: 14px; margin: 0; }
+    .case-scene {
+      height: 164px; border-radius: 12px; background: linear-gradient(140deg, #252b3a, #171a24);
+      position: relative; overflow: hidden; display: grid; place-items: center; border: 1px solid #333a4c;
+    }
+    .case {
+      position: relative; width: 106px; height: 134px; border-radius: 9px;
+      background: linear-gradient(120deg, #32394a, #202431 68%); border: 2px solid #687187;
+      box-shadow: 12px 12px 30px #0006; transform: perspective(350px) rotateY(-8deg);
+    }
+    .case:before { content: ""; position: absolute; inset: 8px 8px 8px 48px; border: 1px solid #647085; border-radius: 3px; background: #ffffff06; }
+    .case-fan { position: absolute; left: 10px; width: 31px; height: 31px; border-radius: 50%; border: 2px solid var(--purple); box-shadow: inset 0 0 10px #a78bfa66, 0 0 12px #a78bfa55; animation: spin 8s linear infinite; }
+    .case-fan:after { content: ""; position: absolute; width: 5px; height: 5px; background: var(--purple); border-radius: 50%; left: 11px; top: 11px; box-shadow: 0 -9px 0 -1px var(--purple), 0 9px 0 -1px var(--purple), 9px 0 0 -1px var(--purple), -9px 0 0 -1px var(--purple); }
+    .fan-one { top: 16px; } .fan-two { top: 55px; } .fan-three { top: 94px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .case-caption { position: absolute; left: 14px; bottom: 10px; color: #858da0; font-size: 10px; }
+    .score-row { display: flex; justify-content: space-between; align-items: end; margin: 16px 0 8px; }
+    .score-row span { color: var(--muted); font-size: 12px; }
+    .score-row strong { font-size: 29px; letter-spacing: -1px; }
+    .score-row strong small { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+    .meter { height: 7px; background: #313747; border-radius: 99px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--purple), var(--accent)); transition: width .35s; }
+    .benchmarks { display: grid; gap: 9px; margin-top: 14px; }
+    .bench { display: grid; grid-template-columns: 64px 1fr 35px; gap: 9px; align-items: center; font-size: 11px; color: var(--muted); }
+    .bench-track { height: 5px; background: #303646; border-radius: 99px; overflow: hidden; }
+    .bench-track i { display: block; height: 100%; background: var(--purple); border-radius: inherit; transition: width .35s; }
+    .bench:nth-child(2) i { background: #70d9ce; }
+    .bench:nth-child(3) i { background: var(--yellow); }
+    .bench b { color: var(--text); text-align: right; font-weight: 700; }
+    .status { padding: 11px 12px; border-radius: 10px; font-size: 12px; margin-top: 14px; background: #bdff6312; color: var(--accent); border: 1px solid #bdff6328; }
+    .status.warning { color: var(--yellow); background: #ffd16612; border-color: #ffd16633; }
+    .status.error { color: var(--red); background: #ff777e12; border-color: #ff777e33; }
+    .button-row { display: grid; grid-template-columns: 1fr auto; gap: 9px; margin-top: 14px; }
+    .btn { border: 0; border-radius: 10px; cursor: pointer; font-weight: 800; padding: 11px 13px; transition: transform .12s, filter .12s; }
+    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #161a10; }
+    .btn-cash { background: var(--yellow); color: #1a1710; }
+    .btn-secondary { background: var(--panel-soft); border: 1px solid var(--line); color: var(--text); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .saved-list { display: grid; gap: 8px; }
+    .saved-empty { color: var(--muted); font-size: 12px; padding: 4px 0; }
+    .saved-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel-soft); border-radius: 9px; padding: 9px 10px; font-size: 12px; }
+    .saved-item strong { display: block; }
+    .saved-item span { color: var(--muted); font-size: 10px; }
+    .saved-actions { display: flex; align-items: center; gap: 5px; }
+    .saved-item button { background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: 16px; padding: 2px 5px; }
+    .saved-item button.load { font-size: 11px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; }
+    .saved-item button:hover { color: var(--red); }
+    .footer-note { color: #72798a; font-size: 11px; text-align: center; margin: 20px 0 0; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .2s; padding: 11px 16px; background: #272d3b; border: 1px solid #424b61; border-radius: 10px; box-shadow: 0 10px 30px #0006; font-size: 13px; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr) 300px; } .part-card { grid-template-columns: 38px 1fr auto; gap: 10px; } .part-icon { width: 38px; height: 38px; } .part-card select { grid-column: 2 / 4; grid-row: 2; } }
+    @media (max-width: 900px) { .client-card { grid-template-columns: 1fr 1.2fr; } .client-action { grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; } }
+    @media (max-width: 680px) {
+      .shell { padding: 18px 14px 32px; } header { align-items: start; margin-bottom: 24px; } .top-actions .tag { display: none; }
+      .hero { align-items: stretch; flex-direction: column; gap: 14px; } .budget-box { min-width: 0; }
+      .client-card { grid-template-columns: 1fr; gap: 13px; padding: 15px; }
+      .client-action { grid-column: auto; grid-template-columns: 1fr; }
+      .layout { grid-template-columns: 1fr; } .side { position: static; grid-row: 1; }
+      .side-card:first-child { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+      .side-card:first-child .side-head, .case-scene { grid-column: 1 / -1; }
+      .side-card:first-child .score-row { margin-top: 12px; } .side-card:first-child .benchmarks { align-self: center; }
+      .side-card:first-child .status, .side-card:first-child .button-row { grid-column: 1 / -1; }
+      .case-scene { height: 145px; }
+    }
+    @media (max-width: 420px) { .part-card { grid-template-columns: 36px 1fr; } .part-price { grid-column: 2; grid-row: 2; text-align: left; } .part-card select { grid-column: 1 / -1; grid-row: 3; } .part-spec { display: inline; margin-left: 5px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⌘</div>
+        <div><h1>Atelier PC</h1><p>Le jeu de montage sans les vis</p></div>
+      </div>
+      <div class="top-actions"><span class="tag">◆ 100 % 2D</span><span class="tag">Version démo · 2025</span></div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">À toi de jouer</div>
+        <h2>Monte le PC de tes rêves.</h2>
+        <p>Choisis tes composants, respecte ton budget et vérifie que tout est compatible.</p>
+      </div>
+      <div class="budget-box">
+        <div class="budget-line"><span id="budgetLabel">Budget disponible</span><strong id="budgetTotal">1 500 €</strong></div>
+        <div class="budget-bar"><div class="budget-fill" id="budgetFill"></div></div>
+        <div class="budget-line" style="margin-top:5px"><span>Coût de ta config</span><span id="spent">0 €</span></div>
+      </div>
+    </section>
+
+    <section class="client-card" aria-label="Demande du client">
+      <div>
+        <div class="client-label" id="clientProgress">Commande 1 / 4</div>
+        <div class="client-person">
+          <div class="client-avatar" id="clientAvatar" aria-hidden="true">🎮</div>
+          <div><h3 id="clientName">Maya</h3><p id="clientRequest">Je cherche un PC pour jouer.</p></div>
+        </div>
+      </div>
+      <div class="client-details">
+        <div class="client-detail"><span>Budget max</span><strong id="clientBudget">1 000 €</strong></div>
+        <div class="client-detail"><span id="clientPriorityLabel">Priorité</span><strong id="clientPriority">Jeux ≥ 55</strong></div>
+        <div class="client-detail"><span id="clientRamLabel">Mémoire min.</span><strong id="clientRam">16 Go</strong></div>
+        <div class="client-detail"><span id="clientStorageLabel">Stockage min.</span><strong id="clientStorage">500 Go</strong></div>
+        <div class="client-detail"><span>Paie prévue</span><strong id="clientPay">À valider</strong></div>
+        <div class="client-detail"><span>Caisse</span><strong id="walletBalance">0 €</strong></div>
+        <div class="client-detail"><span>Dernière note</span><strong id="lastRating">—</strong></div>
+      </div>
+      <div class="client-action">
+        <div class="client-status" id="clientStatus" role="status">Monte une configuration qui correspond à sa demande.</div>
+        <button class="btn btn-primary" id="deliverButton" disabled>Livrer le PC</button>
+        <button class="btn btn-cash" id="cashButton" hidden>Encaisser le paiement</button>
+        <button class="btn btn-secondary" id="newDayButton" hidden>Rejouer les commandes</button>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="parts" id="parts" aria-label="Composants du PC"></section>
+      <aside class="side">
+        <section class="side-card">
+          <div class="side-head"><h3>Ta configuration</h3><span class="tag" id="buildBadge">EN COURS</span></div>
+          <div class="case-scene" aria-label="Illustration 2D d'un boîtier PC">
+            <div class="case"><i class="case-fan fan-one"></i><i class="case-fan fan-two"></i><i class="case-fan fan-three"></i></div>
+            <div class="case-caption">APERÇU 2D · BOÎTIER VITRÉ</div>
+          </div>
+          <div class="score-row"><span>Score de performance</span><strong id="score">0 <small>/ 100</small></strong></div>
+          <div class="meter"><div class="meter-fill" id="scoreFill"></div></div>
+          <div class="benchmarks">
+            <div class="bench"><span>Jeux</span><div class="bench-track"><i id="gameBar"></i></div><b id="gameScore">0</b></div>
+            <div class="bench"><span>Création</span><div class="bench-track"><i id="workBar"></i></div><b id="workScore">0</b></div>
+            <div class="bench"><span>Silence</span><div class="bench-track"><i id="quietBar"></i></div><b id="quietScore">0</b></div>
+          </div>
+          <div class="status" id="status" role="status">Choisis des composants pour commencer ton build.</div>
+          <div class="button-row">
+            <button class="btn btn-primary" id="saveButton">Sauvegarder le build</button>
+            <button class="btn btn-secondary" id="resetButton" title="Réinitialiser" aria-label="Réinitialiser">↺</button>
+          </div>
+        </section>
+        <section class="side-card">
+          <div class="side-head"><h3>Mes builds</h3><span class="tag" id="savedCount">0</span></div>
+          <div class="saved-list" id="savedList"></div>
+        </section>
+      </aside>
+    </div>
+    <p class="footer-note">Les prix et performances sont fictifs, juste pour le jeu. Aucun tournevis requis.</p>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const BUDGET = 1500;
+    const parts = [
+      { id: "cpu", name: "Processeur", hint: "Le cerveau de ta machine", icon: "🧠", options: [
+        { name: "Core i3-12100F", price: 99, socket: "LGA1700", power: 60, game: 36, work: 31, quiet: 84 },
+        { name: "Ryzen 5 5600", price: 129, socket: "AM4", power: 65, game: 50, work: 48, quiet: 80 },
+        { name: "Core i5-13600K", price: 289, socket: "LGA1700", power: 125, game: 79, work: 87, quiet: 58 },
+        { name: "Ryzen 7 7800X3D", price: 399, socket: "AM5", power: 120, game: 100, work: 78, quiet: 62 },
+        { name: "Ryzen 5 5500", price: 89, socket: "AM4", power: 65, game: 45, work: 42, quiet: 84 },
+        { name: "Ryzen 7 5700X", price: 189, socket: "AM4", power: 65, game: 68, work: 72, quiet: 82 },
+        { name: "Ryzen 7 5800X3D", price: 299, socket: "AM4", power: 105, game: 91, work: 77, quiet: 65 },
+        { name: "Core i5-12400F", price: 159, socket: "LGA1700", power: 65, game: 57, work: 59, quiet: 82 },
+        { name: "Core i5-14400F", price: 219, socket: "LGA1700", power: 65, game: 70, work: 72, quiet: 78 },
+        { name: "Core i7-13700K", price: 389, socket: "LGA1700", power: 125, game: 90, work: 100, quiet: 48 },
+        { name: "Ryzen 5 7600", price: 229, socket: "AM5", power: 65, game: 77, work: 71, quiet: 77 },
+        { name: "Ryzen 9 7900", price: 379, socket: "AM5", power: 65, game: 85, work: 100, quiet: 79 },
+        { name: "Ryzen 9 7950X", price: 569, socket: "AM5", power: 170, game: 94, work: 100, quiet: 42 },
+        { name: "Core i3-14100F", price: 119, socket: "LGA1700", power: 60, game: 50, work: 48, quiet: 83 },
+        { name: "Core i5-14500", price: 259, socket: "LGA1700", power: 90, game: 76, work: 82, quiet: 70 },
+        { name: "Ryzen 5 8400F", price: 179, socket: "AM5", power: 65, game: 72, work: 64, quiet: 80 },
+        { name: "Ryzen 7 9700X", price: 429, socket: "AM5", power: 65, game: 94, work: 96, quiet: 78 }
+      ]},
+      { id: "motherboard", name: "Carte mère", hint: "Vérifie le socket du processeur", icon: "▦", options: [
+        { name: "B550M · AM4", price: 89, socket: "AM4", ram: "DDR4", power: 40 },
+        { name: "B760M · LGA1700", price: 119, socket: "LGA1700", ram: "DDR4", power: 45 },
+        { name: "B760 · LGA1700", price: 159, socket: "LGA1700", ram: "DDR5", power: 50 },
+        { name: "B650 · AM5", price: 179, socket: "AM5", ram: "DDR5", power: 55 },
+        { name: "A520M · AM4", price: 69, socket: "AM4", ram: "DDR4", power: 35 },
+        { name: "X570 · AM4", price: 149, socket: "AM4", ram: "DDR4", power: 50 },
+        { name: "H610M · LGA1700", price: 79, socket: "LGA1700", ram: "DDR4", power: 35 },
+        { name: "Z790 · LGA1700", price: 249, socket: "LGA1700", ram: "DDR5", power: 65 },
+        { name: "A620 · AM5", price: 99, socket: "AM5", ram: "DDR5", power: 40 },
+        { name: "X670E · AM5", price: 279, socket: "AM5", ram: "DDR5", power: 70 },
+        { name: "B550 Wi-Fi · AM4", price: 129, socket: "AM4", ram: "DDR4", power: 45 },
+        { name: "B650M Wi-Fi · AM5", price: 159, socket: "AM5", ram: "DDR5", power: 50 },
+        { name: "Z790 Wi-Fi · LGA1700", price: 299, socket: "LGA1700", ram: "DDR5", power: 70 }
+      ]},
+      { id: "gpu", name: "Carte graphique", hint: "Pour les jeux et la 3D", icon: "🎮", options: [
+        { name: "Radeon RX 6600 · 8 Go", price: 229, power: 132, game: 43, work: 34, quiet: 74 },
+        { name: "GeForce RTX 4060 · 8 Go", price: 319, power: 115, game: 62, work: 57, quiet: 82 },
+        { name: "Radeon RX 7700 XT · 12 Go", price: 429, power: 245, game: 82, work: 66, quiet: 61 },
+        { name: "GeForce RTX 4070 SUPER · 12 Go", price: 619, power: 220, game: 100, work: 93, quiet: 67 },
+        { name: "Intel Arc A750 · 8 Go", price: 199, power: 225, game: 52, work: 45, quiet: 60 },
+        { name: "GeForce RTX 3060 · 12 Go", price: 289, power: 170, game: 58, work: 65, quiet: 69 },
+        { name: "Radeon RX 7600 · 8 Go", price: 269, power: 165, game: 60, work: 49, quiet: 74 },
+        { name: "GeForce RTX 4060 Ti · 16 Go", price: 449, power: 165, game: 76, work: 82, quiet: 78 },
+        { name: "Radeon RX 7800 XT · 16 Go", price: 529, power: 263, game: 91, work: 80, quiet: 58 },
+        { name: "GeForce RTX 4070 Ti SUPER · 16 Go", price: 799, power: 285, game: 100, work: 100, quiet: 61 },
+        { name: "GeForce RTX 4080 SUPER · 16 Go", price: 999, power: 320, game: 100, work: 100, quiet: 55 },
+        { name: "Radeon RX 7900 XTX · 24 Go", price: 949, power: 355, game: 100, work: 95, quiet: 50 },
+        { name: "GeForce RTX 5070 · 12 Go", price: 699, power: 250, game: 96, work: 95, quiet: 70 },
+        { name: "Radeon RX 9070 XT · 16 Go", price: 749, power: 304, game: 99, work: 94, quiet: 66 },
+        { name: "GeForce RTX 5080 · 16 Go", price: 1199, power: 360, game: 100, work: 100, quiet: 58 },
+        { name: "GeForce RTX 5090 · 32 Go", price: 2299, power: 575, game: 100, work: 100, quiet: 35 }
+      ]},
+      { id: "ram", name: "Mémoire vive", hint: "Capacité et génération", icon: "▤", options: [
+        { name: "16 Go · DDR4", price: 39, ram: "DDR4", capacity: 16, power: 5 },
+        { name: "32 Go · DDR4", price: 69, ram: "DDR4", capacity: 32, power: 7 },
+        { name: "16 Go · DDR5", price: 59, ram: "DDR5", capacity: 16, power: 5 },
+        { name: "32 Go · DDR5", price: 99, ram: "DDR5", capacity: 32, power: 7 },
+        { name: "8 Go · DDR4", price: 22, ram: "DDR4", capacity: 8, power: 3 },
+        { name: "64 Go · DDR4", price: 129, ram: "DDR4", capacity: 64, power: 10 },
+        { name: "8 Go · DDR5", price: 35, ram: "DDR5", capacity: 8, power: 3 },
+        { name: "24 Go · DDR5", price: 79, ram: "DDR5", capacity: 24, power: 6 },
+        { name: "64 Go · DDR5", price: 179, ram: "DDR5", capacity: 64, power: 10 },
+        { name: "96 Go · DDR5", price: 269, ram: "DDR5", capacity: 96, power: 12 },
+        { name: "128 Go · DDR5", price: 349, ram: "DDR5", capacity: 128, power: 14 },
+        { name: "128 Go · DDR4", price: 299, ram: "DDR4", capacity: 128, power: 14 },
+        { name: "192 Go · DDR5", price: 499, ram: "DDR5", capacity: 192, power: 18 }
+      ]},
+      { id: "storage", name: "Stockage", hint: "Espace pour tes jeux", icon: "▱", options: [
+        { name: "SSD NVMe · 500 Go", price: 39, capacity: 500, power: 4 },
+        { name: "SSD NVMe · 1 To", price: 59, capacity: 1000, power: 5 },
+        { name: "SSD NVMe · 2 To", price: 109, capacity: 2000, power: 7 },
+        { name: "SSD SATA · 1 To", price: 49, capacity: 1000, power: 4 },
+        { name: "SSD SATA · 2 To", price: 89, capacity: 2000, power: 5 },
+        { name: "SSD NVMe · 4 To", price: 229, capacity: 4000, power: 9 },
+        { name: "Disque dur · 2 To", price: 55, capacity: 2000, power: 6 },
+        { name: "Disque dur · 4 To", price: 89, capacity: 4000, power: 8 },
+        { name: "SSD NVMe · 8 To", price: 499, capacity: 8000, power: 12 },
+        { name: "Disque dur · 8 To", price: 149, capacity: 8000, power: 10 },
+        { name: "SSD NVMe Gen5 · 2 To", price: 229, capacity: 2000, power: 10 }
+      ]},
+      { id: "psu", name: "Alimentation", hint: "Assez puissante pour tout ?", icon: "ϟ", options: [
+        { name: "550 W · Bronze", price: 59, watts: 550, power: 8 },
+        { name: "650 W · Gold", price: 89, watts: 650, power: 10 },
+        { name: "750 W · Gold", price: 119, watts: 750, power: 11 },
+        { name: "850 W · Gold", price: 149, watts: 850, power: 13 },
+        { name: "450 W · Bronze", price: 49, watts: 450, power: 7 },
+        { name: "550 W · Gold modulaire", price: 79, watts: 550, power: 8 },
+        { name: "650 W · Bronze", price: 69, watts: 650, power: 9 },
+        { name: "750 W · Platinum", price: 179, watts: 750, power: 10 },
+        { name: "1 000 W · Gold", price: 219, watts: 1000, power: 15 },
+        { name: "1 200 W · Platinum", price: 299, watts: 1200, power: 18 },
+        { name: "1 000 W · Platinum", price: 279, watts: 1000, power: 15 },
+        { name: "1 600 W · Titanium", price: 499, watts: 1600, power: 20 }
+      ]},
+      { id: "case", name: "Boîtier PC", hint: "Format et circulation de l'air", icon: "▣", options: [
+        { name: "Compact · 2 ventilateurs", price: 59, airflow: 60, power: 5 },
+        { name: "Airflow · 3 ventilateurs", price: 89, airflow: 80, power: 7 },
+        { name: "Panoramique · 4 ventilateurs", price: 129, airflow: 90, power: 9 },
+        { name: "Mini-tour silencieuse", price: 99, airflow: 75, power: 4 },
+        { name: "Grande tour mesh", price: 149, airflow: 95, power: 8 },
+        { name: "Boîtier vitré RGB", price: 119, airflow: 82, power: 8 },
+        { name: "Boîtier premium double chambre", price: 219, airflow: 98, power: 10 },
+        { name: "Boîtier mini-ITX cube", price: 109, airflow: 72, power: 5 },
+        { name: "Boîtier open-frame vitrine", price: 249, airflow: 88, power: 8 }
+      ]},
+      { id: "cooler", name: "Ventirad / refroidissement", hint: "Garde ton processeur au frais", icon: "❄", options: [
+        { name: "Ventirad fourni · 65 W", price: 0, cooling: 65, power: 1 },
+        { name: "Ventirad compact · 120 W", price: 29, cooling: 120, power: 2 },
+        { name: "Tour simple · 180 W", price: 49, cooling: 180, power: 3 },
+        { name: "Double tour · 250 W", price: 89, cooling: 250, power: 5 },
+        { name: "Watercooling 240 mm · 280 W", price: 129, cooling: 280, power: 8 },
+        { name: "Watercooling 360 mm · 350 W", price: 199, cooling: 350, power: 10 },
+        { name: "Watercooling 420 mm · 400 W", price: 279, cooling: 400, power: 12 },
+        { name: "Watercooling custom · 500 W", price: 499, cooling: 500, power: 18 }
+      ]},
+      { id: "wifi", name: "Wi-Fi & Bluetooth", hint: "Connexion sans fil", icon: "⌁", optional: true, options: [
+        { name: "Wi-Fi 5 · PCIe", price: 19, power: 4 },
+        { name: "Wi-Fi 6 · M.2", price: 29, power: 3 },
+        { name: "Wi-Fi 6E + Bluetooth 5.3", price: 49, power: 4 },
+        { name: "Wi-Fi 7 + Bluetooth 5.4", price: 89, power: 5 }
+      ]},
+      { id: "capture", name: "Carte d'acquisition", hint: "Pour enregistrer ou streamer", icon: "▣", optional: true, options: [
+        { name: "Capture USB · 1080p", price: 69, power: 5 },
+        { name: "Capture PCIe · 1080p 60 fps", price: 129, power: 8 },
+        { name: "Capture PCIe · 4K 60 fps", price: 249, power: 12 },
+        { name: "Capture double entrée · 4K", price: 399, power: 15 }
+      ]},
+      { id: "sound", name: "Carte son", hint: "Améliore le son de ton PC", icon: "♫", optional: true, options: [
+        { name: "Carte son PCIe · 5.1", price: 39, power: 4 },
+        { name: "Carte son PCIe · 7.1", price: 79, power: 5 },
+        { name: "DAC USB · Hi-Fi", price: 119, power: 3 },
+        { name: "DAC ampli casque · Studio", price: 199, power: 6 }
+      ]},
+      { id: "fans", name: "Ventilateurs du boîtier", hint: "Airflow et éclairage RGB", icon: "✺", optional: true, options: [
+        { name: "2 ventilateurs silencieux", price: 19, power: 3 },
+        { name: "3 ventilateurs PWM", price: 35, power: 4 },
+        { name: "3 ventilateurs RGB", price: 59, power: 6 },
+        { name: "6 ventilateurs RGB premium", price: 129, power: 10 }
+      ]},
+      { id: "optical", name: "Lecteur optique", hint: "Pour CD, DVD ou Blu-ray", icon: "▤", optional: true, options: [
+        { name: "Lecteur DVD interne", price: 25, power: 8 },
+        { name: "Graveur Blu-ray interne", price: 89, power: 12 },
+        { name: "Lecteur Blu-ray externe USB", price: 119, power: 5 }
+      ]}
+    ];
+
+    const clients = [
+      { name: "Maya", avatar: "🎮", request: "Je veux jouer à mes jeux préférés.", budget: 1000, metric: "game", target: 55, priority: "Jeux ≥ 55 pts", ram: 16, storage: 500 },
+      { name: "Sami", avatar: "🎨", request: "Je fais du montage vidéo et du graphisme.", budget: 1300, metric: "work", target: 70, priority: "Création ≥ 70 pts", ram: 32, storage: 1000 },
+      { name: "Léa", avatar: "🤫", request: "Je veux un PC rapide, mais surtout silencieux.", budget: 800, metric: "quiet", target: 75, priority: "Silence ≥ 75 pts", ram: 16, storage: 500 },
+      { name: "Noé", avatar: "🎥", request: "Je joue et je diffuse mes parties en direct.", budget: 1500, metric: "game", target: 80, workTarget: 65, priority: "Jeux ≥ 80 · Création ≥ 65", ram: 32, storage: 1000 },
+      { name: "Hugo", avatar: "🕹️", request: "Ma carte graphique ne suit plus, je garde le reste de mon PC.", budget: 750, upgradePart: "gpu", upgradeName: "Carte graphique", metric: "game", target: 80, base: { cpuSocket: "AM4", ram: "DDR4", psuWatts: 750, otherPower: 240, cpuPower: 65, coolerCooling: 120, cpuMetrics: { game: 55, work: 50, quiet: 78 }, gpuMetrics: { game: 38, work: 35, quiet: 80 }, ramCapacity: 32, storageCapacity: 1000, description: "Ryzen 5 · AM4 · alim. 750 W" } },
+      { name: "Inès", avatar: "🧠", request: "Je veux plus de mémoire pour mes gros projets.", budget: 180, upgradePart: "ram", upgradeName: "Mémoire vive", minCapacity: 64, base: { cpuSocket: "AM4", ram: "DDR4", psuWatts: 650, otherPower: 230, cpuPower: 65, coolerCooling: 120, cpuMetrics: { game: 58, work: 68, quiet: 80 }, gpuMetrics: { game: 62, work: 65, quiet: 75 }, ramCapacity: 16, storageCapacity: 1000, description: "Carte mère AM4 · DDR4" } },
+      { name: "Arthur", avatar: "⚙️", request: "Je veux un processeur plus rapide sans changer ma carte mère.", budget: 500, upgradePart: "cpu", upgradeName: "Processeur", metric: "work", target: 90, base: { cpuSocket: "LGA1700", ram: "DDR5", psuWatts: 850, otherPower: 280, cpuPower: 65, coolerCooling: 180, cpuMetrics: { game: 55, work: 58, quiet: 80 }, gpuMetrics: { game: 80, work: 82, quiet: 72 }, ramCapacity: 32, storageCapacity: 2000, description: "Socket LGA1700 · DDR5 · ventirad 180 W" } },
+      { name: "Zoé", avatar: "💾", request: "Mes disques sont pleins, ajoute-moi un gros stockage.", budget: 320, upgradePart: "storage", upgradeName: "Stockage", minCapacity: 4000, base: { cpuSocket: "AM5", ram: "DDR5", psuWatts: 750, otherPower: 330, cpuPower: 65, coolerCooling: 180, cpuMetrics: { game: 78, work: 74, quiet: 77 }, gpuMetrics: { game: 84, work: 86, quiet: 71 }, ramCapacity: 32, storageCapacity: 1000, description: "PC AM5 · port NVMe libre" } },
+      { name: "Yanis", avatar: "🔌", request: "Mon alimentation est trop juste pour ma future carte graphique.", budget: 300, upgradePart: "psu", upgradeName: "Alimentation", minWatts: 1000, base: { cpuSocket: "AM5", ram: "DDR5", psuWatts: 550, requiredWatts: 760, otherPower: 560, cpuPower: 120, coolerCooling: 250, cpuMetrics: { game: 82, work: 75, quiet: 72 }, gpuMetrics: { game: 90, work: 87, quiet: 62 }, ramCapacity: 32, storageCapacity: 2000, description: "Configuration puissante · 760 W nécessaires" } },
+      { name: "Emma", avatar: "🌬️", request: "Mon processeur chauffe trop, il me faut un meilleur refroidissement.", budget: 150, upgradePart: "cooler", upgradeName: "Ventirad / refroidissement", minCooling: 180, base: { cpuSocket: "AM5", ram: "DDR5", psuWatts: 750, otherPower: 300, cpuPower: 125, coolerCooling: 65, cpuMetrics: { game: 82, work: 88, quiet: 54 }, gpuMetrics: { game: 80, work: 84, quiet: 68 }, ramCapacity: 32, storageCapacity: 1000, description: "Processeur 125 W · boîtier moyen tour" } },
+      { name: "Lina", avatar: "🧩", request: "Je change ma carte mère mais je garde mon processeur et ma RAM.", budget: 300, upgradePart: "motherboard", upgradeName: "Carte mère", base: { cpuSocket: "AM5", ram: "DDR5", psuWatts: 750, otherPower: 300, cpuPower: 65, coolerCooling: 180, cpuMetrics: { game: 76, work: 72, quiet: 78 }, gpuMetrics: { game: 88, work: 82, quiet: 67 }, ramCapacity: 32, storageCapacity: 1000, description: "Ryzen AM5 · mémoire DDR5" } }
+    ];
+
+    function readCareer() {
+      try {
+        const career = JSON.parse(localStorage.getItem("atelier-pc-career") || "null");
+        return career && typeof career === "object" ? career : {};
+      } catch {
+        return {};
+      }
+    }
+    const savedCareer = readCareer();
+    let clientIndex = Number.isInteger(savedCareer.clientIndex) && savedCareer.clientIndex >= 0 && savedCareer.clientIndex <= clients.length
+      ? savedCareer.clientIndex : 0;
+    let walletBalance = Number.isFinite(savedCareer.walletBalance) && savedCareer.walletBalance >= 0
+      ? savedCareer.walletBalance : 0;
+    let lastRating = typeof savedCareer.lastRating === "string" ? savedCareer.lastRating : "—";
+    let pendingOrder = savedCareer.pendingOrder && typeof savedCareer.pendingOrder === "object" &&
+      Number.isFinite(savedCareer.pendingOrder.payment) && savedCareer.pendingOrder.payment >= 0
+      ? savedCareer.pendingOrder : null;
+    const selected = Object.fromEntries(parts.map(part => [part.id, null]));
+    const partRoot = document.getElementById("parts");
+    const euro = value => `${Math.round(value).toLocaleString("fr-FR")} €`;
+    const esc = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+
+    function renderParts() {
+      partRoot.innerHTML = parts.map(part => `
+        <article class="part-card">
+          <div class="part-icon" aria-hidden="true">${part.icon}</div>
+          <div><div class="part-name">${part.name}</div><div class="part-hint">${part.hint}</div></div>
+          <select id="select-${part.id}" aria-label="${part.name}">
+            <option value="">${part.optional ? "Aucun (optionnel)" : "Choisir un composant…"}</option>
+            ${part.options.map((option, i) => `<option value="${i}">${option.name} — ${euro(option.price)}</option>`).join("")}
+          </select>
+          <div class="part-price" id="price-${part.id}">—<div class="part-spec" id="spec-${part.id}"></div></div>
+        </article>`).join("");
+      for (const part of parts) {
+        document.getElementById(`select-${part.id}`).addEventListener("change", event => {
+          selected[part.id] = event.target.value === "" ? null : part.options[Number(event.target.value)];
+          update();
+        });
+      }
+    }
+
+    function getRequiredParts(client = clients[clientIndex]) {
+      if (client?.upgradePart) return [client.upgradePart];
+      return parts.filter(part => !part.optional).map(part => part.id);
+    }
+
+    function getBuildInfo() {
+      const chosen = Object.values(selected).filter(Boolean);
+      const cost = chosen.reduce((sum, item) => sum + item.price, 0);
+      const cpu = selected.cpu, board = selected.motherboard, ram = selected.ram, psu = selected.psu;
+      const casePart = selected.case;
+      const client = clients[clientIndex];
+      const base = client?.upgradePart ? client.base : null;
+      const issues = [];
+      if (cpu && board && cpu.socket !== board.socket) issues.push("Socket incompatible : processeur et carte mère.");
+      if (board && ram && board.ram !== ram.ram) issues.push("Mémoire incompatible : vérifie DDR4 / DDR5.");
+      const draw = chosen.reduce((sum, item) => sum + (item.power || 0), 0);
+      if (psu && psu.watts < draw * 1.35) issues.push(`Alimentation trop juste : ${Math.ceil(draw * 1.35)} W recommandés.`);
+      const cooler = selected.cooler;
+      if (cpu && cooler && cooler.cooling < cpu.power) issues.push("Ventirad trop faible pour ce processeur.");
+      const ready = getRequiredParts(client).every(id => selected[id]);
+      const cpuMetrics = cpu || base?.cpuMetrics || { game: 0, work: 0, quiet: 0 };
+      const gpuMetrics = selected.gpu || base?.gpuMetrics || { game: 0, work: 0, quiet: 0 };
+      const ramCapacity = ram?.capacity || base?.ramCapacity || 0;
+      const storageCapacity = selected.storage?.capacity || base?.storageCapacity || 0;
+      const cpuScore = { game: cpuMetrics.game, work: cpuMetrics.work, quiet: cpuMetrics.quiet };
+      const gpuScore = { game: gpuMetrics.game, work: gpuMetrics.work, quiet: gpuMetrics.quiet };
+      const ramBonus = ramCapacity >= 32 ? 7 : 0;
+      const storageBonus = storageCapacity >= 1000 ? 5 : storageCapacity ? 2 : 0;
+      const game = Math.min(100, Math.round(cpuScore.game * .3 + gpuScore.game * .7 + ramBonus));
+      const work = Math.min(100, Math.round(cpuScore.work * .43 + gpuScore.work * .47 + ramBonus + storageBonus));
+      const airflow = casePart?.airflow ?? base?.airflow ?? 80;
+      const quiet = Math.min(100, Math.round((cpuScore.quiet + gpuScore.quiet) / 2 + airflow / 18 - (draw > 450 ? 8 : 0)));
+      const score = Math.round(game * .55 + work * .3 + quiet * .15);
+      return { cost, chosen, draw, issues, ready, game, work, quiet, score };
+    }
+
+    function getUpgradeIssue(client, item = selected[client.upgradePart]) {
+      if (!item) return "";
+      const base = client.base;
+      switch (client.upgradePart) {
+        case "cpu":
+          if (item.socket !== base.cpuSocket) return `Socket incompatible : la carte mère du client est en ${base.cpuSocket}.`;
+          if (item.power > base.coolerCooling) return `Son refroidisseur actuel ne supporte que ${base.coolerCooling} W.`;
+          if (base.otherPower + item.power > base.psuWatts / 1.35) return `Son alimentation de ${base.psuWatts} W est trop faible.`;
+          break;
+        case "motherboard":
+          if (item.socket !== base.cpuSocket) return `Le processeur du client exige le socket ${base.cpuSocket}.`;
+          if (item.ram !== base.ram) return `La mémoire déjà installée est en ${base.ram}.`;
+          break;
+        case "ram":
+          if (item.ram !== base.ram) return `Sa carte mère accepte uniquement ${base.ram}.`;
+          if (item.capacity < client.minCapacity) return `${client.minCapacity} Go minimum pour cette commande.`;
+          break;
+        case "gpu":
+          if (base.otherPower + item.power > base.psuWatts / 1.35) return `Cette carte demande une alimentation plus puissante que ${base.psuWatts} W.`;
+          break;
+        case "psu":
+          if (item.watts < client.minWatts) return `${client.minWatts} W minimum pour cette configuration.`;
+          break;
+        case "cooler":
+          if (item.cooling < client.minCooling || item.cooling < base.cpuPower) return `Il faut un refroidisseur d'au moins ${Math.max(client.minCooling, base.cpuPower)} W.`;
+          break;
+        case "storage":
+          if (item.capacity < client.minCapacity) return `${client.minCapacity / 1000} To minimum pour cette commande.`;
+          break;
+        default:
+          break;
+      }
+      if (client.metric && item[client.metric] < client.target) {
+        return `Cette pièce n'atteint pas l'objectif de ${client.target} points.`;
+      }
+      return "";
+    }
+
+    function getClientCheck(info) {
+      const client = clients[clientIndex];
+      if (!client) return { client: null, missing: [], canDeliver: false };
+      const missing = [];
+      if (!info.ready) missing.push(client.upgradePart ? `Choisis une pièce pour ${client.upgradeName.toLowerCase()}` : "Choisis les composants obligatoires");
+      if (info.issues.length) missing.push("Corrige les problèmes de compatibilité");
+      if (info.cost > client.budget) missing.push(`Réduis le coût sous ${euro(client.budget)}`);
+      if (client.upgradePart) {
+        const issue = getUpgradeIssue(client);
+        if (issue) missing.push(issue);
+      } else {
+        if (info[client.metric] < client.target) {
+          const label = { game: "jeux", work: "création", quiet: "silence" }[client.metric];
+          missing.push(`${label} ≥ ${client.target} pts`);
+        }
+        if (client.workTarget && info.work < client.workTarget) missing.push(`Création ≥ ${client.workTarget} pts`);
+        if (!selected.ram || selected.ram.capacity < client.ram) missing.push(`${client.ram} Go de RAM minimum`);
+        if (!selected.storage || selected.storage.capacity < client.storage) {
+          missing.push(`${client.storage >= 1000 ? `${client.storage / 1000} To` : `${client.storage} Go`} de stockage minimum`);
+        }
+      }
+      return { client, missing, canDeliver: missing.length === 0 };
+    }
+
+    function getClientReward(info, client) {
+      const targetPart = client.upgradePart ? selected[client.upgradePart] : null;
+      const performanceValue = client.metric ? (targetPart ? targetPart[client.metric] : info[client.metric]) : 0;
+      const performanceBonus = client.metric ? Math.min(20, Math.max(0, (performanceValue - client.target) * 1.5)) : 0;
+      const secondaryBonus = client.workTarget
+        ? Math.min(10, Math.max(0, (info.work - client.workTarget) * 0.75))
+        : 0;
+      const savingsRatio = Math.max(0, (client.budget - info.cost) / client.budget);
+      const rating = Math.min(100, Math.round(70 + performanceBonus + secondaryBonus + Math.min(15, savingsRatio * 50)));
+      const grade = rating >= 97 ? "S" : rating >= 90 ? "A" : rating >= 80 ? "B" : rating >= 70 ? "C" : "D";
+      const payment = Math.round(100 + Math.max(0, client.budget - info.cost) * 0.3 + rating * 2);
+      return { rating, grade, payment };
+    }
+
+    function renderClient(info, budget) {
+      const { client, missing, canDeliver } = getClientCheck(info);
+      const upgrade = client?.upgradePart;
+      document.getElementById("budgetLabel").textContent = client ? "Budget du client" : "Budget libre";
+      document.getElementById("budgetTotal").textContent = euro(budget);
+      document.getElementById("walletBalance").textContent = euro(walletBalance);
+      document.getElementById("lastRating").textContent = lastRating;
+      document.getElementById("clientProgress").textContent = client
+        ? `Commande ${clientIndex + 1} / ${clients.length} · ${clientIndex} livrée${clientIndex === 1 ? "" : "s"}`
+        : `${clients.length} / ${clients.length} commandes livrées`;
+      document.getElementById("clientAvatar").textContent = client?.avatar || "🎉";
+      document.getElementById("clientName").textContent = client?.name || "Tous les clients sont servis !";
+      document.getElementById("clientRequest").textContent = client?.request || "Bravo, tu as terminé toutes les commandes.";
+      document.getElementById("clientBudget").textContent = client ? euro(client.budget) : "—";
+      document.getElementById("clientPriorityLabel").textContent = upgrade ? "Type de commande" : "Priorité";
+      document.getElementById("clientRamLabel").textContent = upgrade ? "Pièce à changer" : "Mémoire min.";
+      document.getElementById("clientStorageLabel").textContent = upgrade ? "PC actuel" : "Stockage min.";
+      document.getElementById("clientPriority").textContent = upgrade ? "Remplacement" : (client?.priority || "Terminé");
+      document.getElementById("clientRam").textContent = upgrade ? client.upgradeName : (client ? `${client.ram} Go` : "—");
+      document.getElementById("clientStorage").textContent = upgrade
+        ? client.base.description
+        : (client ? (client.storage >= 1000 ? `${client.storage / 1000} To` : `${client.storage} Go`) : "—");
+      document.getElementById("clientPay").textContent = pendingOrder
+        ? euro(pendingOrder.payment)
+        : (client && canDeliver ? euro(getClientReward(info, client).payment) : (client ? "À valider" : "—"));
+      const status = document.getElementById("clientStatus");
+      status.className = "client-status";
+      if (!client) {
+        status.textContent = "La boutique est fermée pour aujourd'hui.";
+      } else if (pendingOrder) {
+        status.classList.add("good");
+        status.textContent = `PC livré · note ${pendingOrder.grade} (${pendingOrder.rating}/100). Encaisse ${euro(pendingOrder.payment)} pour terminer la commande.`;
+      } else if (canDeliver) {
+        status.classList.add("good");
+        status.textContent = "Tout est bon, le client attend son PC !";
+      } else if (info.issues.length) {
+        status.classList.add("bad");
+        status.textContent = missing.join(" · ");
+      } else {
+        status.textContent = `Il manque : ${missing.join(" · ")}.`;
+      }
+      const button = document.getElementById("deliverButton");
+      button.hidden = !!pendingOrder;
+      button.disabled = !canDeliver || !!pendingOrder;
+      button.textContent = client ? "Livrer le PC" : "Commandes terminées";
+      const cashButton = document.getElementById("cashButton");
+      cashButton.hidden = !pendingOrder;
+      cashButton.disabled = !pendingOrder;
+      cashButton.textContent = pendingOrder ? `Encaisser ${euro(pendingOrder.payment)}` : "Encaisser le paiement";
+      document.getElementById("newDayButton").hidden = !!client;
+    }
+
+    function update() {
+      const cpu = selected.cpu;
+      const board = selected.motherboard;
+      const ram = selected.ram;
+      const client = clients[clientIndex];
+      const motherboardPart = parts.find(part => part.id === "motherboard");
+      const cpuPart = parts.find(part => part.id === "cpu");
+      const ramPart = parts.find(part => part.id === "ram");
+      for (const part of parts) {
+        Array.from(document.getElementById(`select-${part.id}`).options).slice(1).forEach(option => {
+          option.disabled = false;
+        });
+      }
+      Array.from(document.querySelector("#select-motherboard").options).slice(1).forEach((option, index) => {
+        const motherboard = motherboardPart.options[index];
+        option.disabled = (!!cpu && motherboard.socket !== cpu.socket) || (!!ram && motherboard.ram !== ram.ram);
+      });
+      Array.from(document.querySelector("#select-cpu").options).slice(1).forEach((option, index) => {
+        option.disabled = !!board && cpuPart.options[index].socket !== board.socket;
+      });
+      Array.from(document.querySelector("#select-ram").options).slice(1).forEach((option, index) => {
+        option.disabled = !!board && ramPart.options[index].ram !== board.ram;
+      });
+      document.querySelector("#select-cpu").closest(".part-card").querySelector(".part-hint").textContent =
+        board ? `Compatible uniquement avec le socket ${board.socket}` : parts.find(part => part.id === "cpu").hint;
+      const boardRequirements = [
+        cpu ? `socket ${cpu.socket}` : null,
+        ram ? ram.ram : null
+      ].filter(Boolean);
+      document.querySelector("#select-motherboard").closest(".part-card").querySelector(".part-hint").textContent =
+        boardRequirements.length ? `Compatible avec ${boardRequirements.join(" · ")}` : motherboardPart.hint;
+      document.querySelector("#select-ram").closest(".part-card").querySelector(".part-hint").textContent =
+        board ? `Compatible uniquement avec ${board.ram}` : ramPart.hint;
+
+      for (const part of parts) {
+        const select = document.getElementById(`select-${part.id}`);
+        const hint = select.closest(".part-card").querySelector(".part-hint");
+        select.disabled = !!pendingOrder || !!(client?.upgradePart && part.id !== client.upgradePart);
+        if (client?.upgradePart) {
+          hint.textContent = part.id === client.upgradePart
+            ? `Choisis la pièce pour ce client · ${client.base.description}`
+            : "Déjà installé dans le PC du client";
+          if (part.id === client.upgradePart) {
+            Array.from(select.options).slice(1).forEach((option, index) => {
+              option.disabled = !!getUpgradeIssue(client, part.options[index]);
+            });
+          }
+        } else if (pendingOrder) {
+          hint.textContent = "PC livré · encaisse le paiement pour continuer";
+        }
+        const item = selected[part.id];
+        document.getElementById(`price-${part.id}`).firstChild.textContent = item ? euro(item.price) : "—";
+        const spec = part.id === "cpu" ? item?.socket :
+          part.id === "motherboard" ? `${item?.socket || ""}${item ? ` · ${item.ram}` : ""}` :
+          part.id === "ram" ? item?.ram :
+          part.id === "gpu" ? (item ? `${item.power} W` : "") :
+          part.id === "storage" ? (item ? `${item.capacity >= 1000 ? item.capacity / 1000 + " To" : item.capacity + " Go"}` : "") :
+          part.id === "psu" ? (item ? `${item.watts} W` : "") :
+          part.id === "case" ? (item ? `${item.airflow} / 100 airflow` : "") :
+          part.id === "cooler" ? (item ? `${item.cooling} W` : "") : "";
+        document.getElementById(`spec-${part.id}`).textContent = spec || "";
+      }
+      const info = getBuildInfo();
+      const budget = clients[clientIndex]?.budget ?? BUDGET;
+      renderClient(info, budget);
+      document.getElementById("spent").textContent = euro(info.cost);
+      const fill = document.getElementById("budgetFill");
+      fill.style.width = `${Math.min(100, info.cost / budget * 100)}%`;
+      fill.style.background = info.cost > budget ? "var(--red)" : "var(--accent)";
+      document.getElementById("score").innerHTML = `${info.score} <small>/ 100</small>`;
+      document.getElementById("scoreFill").style.width = `${info.score}%`;
+      for (const [key, value] of [["game", info.game], ["work", info.work], ["quiet", info.quiet]]) {
+        document.getElementById(`${key}Bar`).style.width = `${value}%`;
+        document.getElementById(`${key}Score`).textContent = value;
+      }
+      const status = document.getElementById("status");
+      const contractCheck = getClientCheck(info);
+      status.className = "status";
+      if (info.issues.length) {
+        status.classList.add("error");
+        status.textContent = info.issues[0];
+      } else if (info.cost > budget) {
+        status.classList.add("warning");
+        status.textContent = `Tu dépasses ton budget de ${euro(info.cost - budget)}.`;
+      } else if (client?.upgradePart && contractCheck.missing.length) {
+        status.classList.add("warning");
+        status.textContent = contractCheck.missing[0];
+      } else if (info.ready) {
+        status.textContent = info.score >= 75 ? "Build validé ! Une vraie bête de course. 🚀" : "Build compatible et prêt à démarrer !";
+      } else if (info.chosen.length) {
+        const required = getRequiredParts(client);
+        const selectedRequired = required.filter(id => selected[id]).length;
+        status.textContent = `${selectedRequired} / ${required.length} composant${required.length > 1 ? "s" : ""} requis sélectionné${selectedRequired > 1 ? "s" : ""}. Continue !`;
+      } else {
+        status.textContent = "Choisis des composants pour commencer ton build.";
+      }
+      document.getElementById("saveButton").disabled =
+        !info.ready || !!info.issues.length || info.cost > budget || !!client?.upgradePart || !!pendingOrder;
+      const buildReady = client ? contractCheck.canDeliver : info.ready && !info.issues.length && info.cost <= budget;
+      document.getElementById("buildBadge").textContent = buildReady ? "PRÊT" : "EN COURS";
+      document.getElementById("buildBadge").style.color = buildReady ? "var(--accent)" : "";
+      renderSaved();
+    }
+
+    function readSaved() {
+      try {
+        const value = JSON.parse(localStorage.getItem("atelier-pc-saves") || "[]");
+        return Array.isArray(value) ? value : [];
+      } catch {
+        return [];
+      }
+    }
+    function writeSaved(saves) {
+      try {
+        localStorage.setItem("atelier-pc-saves", JSON.stringify(saves));
+        return true;
+      } catch {
+        toast("Impossible de sauvegarder dans ce navigateur.");
+        return false;
+      }
+    }
+    function writeCareer() {
+      try {
+        localStorage.setItem("atelier-pc-career", JSON.stringify({ clientIndex, walletBalance, lastRating, pendingOrder }));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    function renderSaved() {
+      const saves = readSaved();
+      document.getElementById("savedCount").textContent = saves.length;
+      const list = document.getElementById("savedList");
+      if (!saves.length) {
+        list.innerHTML = '<div class="saved-empty">Tes configs sauvegardées apparaîtront ici.</div>';
+        return;
+      }
+      list.innerHTML = saves.map((save, index) => `
+        <div class="saved-item"><div><strong>${esc(save.name)}</strong><span>${euro(save.cost)} · score ${save.score}/100</span></div>
+        <div class="saved-actions"><button class="load" data-load="${index}">Charger</button><button data-delete="${index}" aria-label="Supprimer ${esc(save.name)}">×</button></div></div>`).join("");
+      list.querySelectorAll("[data-load]").forEach(button => button.addEventListener("click", () => {
+        const save = readSaved()[Number(button.dataset.load)];
+        if (!save?.selection) { toast("Cette ancienne sauvegarde ne contient pas les composants."); return; }
+        for (const part of parts) {
+          const optionIndex = save.selection[part.id];
+          const valid = Number.isInteger(optionIndex) && optionIndex >= 0 && optionIndex < part.options.length;
+          selected[part.id] = valid ? part.options[optionIndex] : null;
+          document.getElementById(`select-${part.id}`).value = valid ? String(optionIndex) : "";
+        }
+        update();
+        toast(`${save.name} chargé !`);
+      }));
+      list.querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => {
+        const current = readSaved();
+        current.splice(Number(button.dataset.delete), 1);
+        if (writeSaved(current)) renderSaved();
+      }));
+    }
+    let toastTimer;
+    function toast(message) {
+      const node = document.getElementById("toast");
+      node.textContent = message;
+      node.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => node.classList.remove("show"), 2300);
+    }
+    document.getElementById("saveButton").addEventListener("click", () => {
+      const info = getBuildInfo();
+      const saves = readSaved();
+      if (saves.length >= 8) { toast("Tu as déjà 8 builds. Supprime-en un pour continuer."); return; }
+      const name = `Build ${saves.length + 1}`;
+      const selection = Object.fromEntries(parts.map(part => [
+        part.id, part.options.indexOf(selected[part.id])
+      ]));
+      saves.unshift({ name, cost: info.cost, score: info.score, selection });
+      if (writeSaved(saves)) { renderSaved(); toast("Build sauvegardé !"); }
+    });
+    document.getElementById("resetButton").addEventListener("click", () => {
+      for (const part of parts) {
+        selected[part.id] = null;
+        document.getElementById(`select-${part.id}`).value = "";
+      }
+      update();
+      toast("Configuration réinitialisée.");
+    });
+    document.getElementById("deliverButton").addEventListener("click", () => {
+      const info = getBuildInfo();
+      const { client, canDeliver } = getClientCheck(info);
+      if (!client || !canDeliver || pendingOrder) {
+        toast("Cette configuration ne correspond pas encore à la demande du client.");
+        return;
+      }
+      const reward = getClientReward(info, client);
+      pendingOrder = { clientName: client.name, grade: reward.grade, rating: reward.rating, payment: reward.payment };
+      const progressSaved = writeCareer();
+      update();
+      toast(progressSaved
+        ? `Commande prête · note ${reward.grade} (${reward.rating}/100). Passe à la caisse pour encaisser.`
+        : "Commande prête, mais la progression n'a pas pu être sauvegardée.");
+    });
+    document.getElementById("cashButton").addEventListener("click", () => {
+      if (!pendingOrder) return;
+      const payment = pendingOrder.payment;
+      walletBalance += payment;
+      lastRating = `${pendingOrder.grade} · ${pendingOrder.rating}/100`;
+      clientIndex++;
+      pendingOrder = null;
+      for (const part of parts) {
+        selected[part.id] = null;
+        document.getElementById(`select-${part.id}`).value = "";
+      }
+      const progressSaved = writeCareer();
+      update();
+      toast(progressSaved
+        ? `${euro(payment)} encaissés · solde ${euro(walletBalance)}.`
+        : `Paiement encaissé, mais la progression n'a pas pu être sauvegardée.`);
+    });
+    document.getElementById("newDayButton").addEventListener("click", () => {
+      clientIndex = 0;
+      pendingOrder = null;
+      for (const part of parts) {
+        selected[part.id] = null;
+        document.getElementById(`select-${part.id}`).value = "";
+      }
+      const progressSaved = writeCareer();
+      update();
+      toast(progressSaved ? "Nouvelle journée, nouvelle série de clients !" : "Journée relancée, mais la progression n'a pas pu être sauvegardée.");
+    });
+    renderParts();
+    update();
+  </script>
+</body>
+</html>
